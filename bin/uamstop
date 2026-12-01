@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# 남아 있는 시뮬레이터 · 서버 · RViz2 프로세스 정리 (드론이 떠 있을 때는 쓰지 마세요)
+pkill -INT -f "ros2 launch crazyflie launch.py" 2>/dev/null
+sleep 2
+pkill -f "lib/crazyflie(_sim|_server_py)?/crazyflie_server" 2>/dev/null
+pkill -x rviz2 2>/dev/null
+ros2 daemon stop >/dev/null 2>&1
+echo "정리 완료. 다시  uamsim  또는  uamreal  을 실행하세요."

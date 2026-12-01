@@ -1,0 +1,40 @@
+# 실기체 · 내 드론 설정 (uamdrone 명령이 만든 파일 — 다시 만들려면 uamdrone <번호>)
+fileversion: 3
+
+robots:
+  __NAME__:
+    enabled: true
+    uri: __URI__
+    initial_position: [__X__, __Y__, 0.0]   # 이륙 지점 (Lighthouse 좌표, m)
+    type: cf21
+
+robot_types:
+  cf21:
+    motion_capture:
+      tracking: "vendor"      # 위치는 드론이 직접 계산 (Lighthouse + Kalman)
+    big_quad: false
+    battery:
+      voltage_warning: 3.8
+      voltage_critical: 3.7
+
+all:
+  firmware_logging:
+    enabled: true
+    default_topics:
+      pose:
+        frequency: 10         # /cfXXX/pose 10 Hz
+      status:
+        frequency: 1          # /cfXXX/status (배터리 전압) 1 Hz
+
+  firmware_params:
+    commander:
+      enHighLevel: 1          # takeoff / goTo / land 사용
+    stabilizer:
+      estimator: 2            # 2 = Kalman
+      controller: 2           # 2 = Mellinger (1 = PID)
+
+  reference_frame: "world"
+
+  broadcasts:
+    num_repeats: 15
+    delay_between_repeats_ms: 1

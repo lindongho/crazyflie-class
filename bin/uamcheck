@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# 설치 상태 점검
+REPO="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+exec bash "$REPO/install.sh" --check

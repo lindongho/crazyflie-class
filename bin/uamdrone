@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# 내 드론 등록 → ~/UAM_CPT/config/my_drone.yaml
+#   uamdrone 707            cf707 · 주소 E7E7E7E707 · 채널 80
+#   uamdrone 707 100        채널 100
+#   uamdrone 707 80 0.5 0   이륙 지점 x=0.5, y=0 (m)
+REPO="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+num="${1#cf}"; ch="${2:-80}"; x="${3:-0.0}"; y="${4:-0.0}"
+if ! [[ "$num" =~ ^[0-9]{1,3}$ ]] || ! [[ "$ch" =~ ^[0-9]{1,3}$ ]] || [ "$ch" -gt 125 ]; then
+  echo "사용법: uamdrone <드론번호> [채널 0~125, 기본 80] [x] [y]"
+  echo "   예)  uamdrone 707        (드론 라벨의 번호)"
+  [ -f "$HOME/UAM_CPT/config/my_drone.yaml" ] && { echo; echo "현재 등록:"; grep -E '^  cf|uri:' "$HOME/UAM_CPT/config/my_drone.yaml"; }
+  exit 1
+fi
+name="cf$num"; addr="$(printf '%02d' "$((10#$num % 100))")"
+uri="radio://0/$ch/2M/E7E7E7E7$addr"
+mkdir -p "$HOME/UAM_CPT/config"
+out="$HOME/UAM_CPT/config/my_drone.yaml"
+sed -e "s|__NAME__|$name|" -e "s|__URI__|$uri|" -e "s|__X__|$x|" -e "s|__Y__|$y|" \
+    "$REPO/config/real_template.yaml" > "$out"
+echo "✔ 내 드론 등록: $name   $uri   이륙 지점 ($x, $y)"
+echo "  파일: $out"
+echo "  다음:  uamscan   (드론을 켠 상태에서 연결 · 배터리 · 위치 확인)"

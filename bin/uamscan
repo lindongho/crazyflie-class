@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Crazyradio 로 드론 찾기 + 내 드론 배터리 · 위치 확인
+REPO="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+exec python3 "$REPO/tools/scan_drones.py" "$@"

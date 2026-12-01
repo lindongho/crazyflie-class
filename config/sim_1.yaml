@@ -1,0 +1,40 @@
+# 시뮬레이션 · 드론 1대 (uamsim 1)
+fileversion: 3
+
+robots:
+  cf701:
+    enabled: true
+    uri: radio://0/80/2M/E7E7E7E701   # 시뮬레이션에서는 사용하지 않음
+    initial_position: [0.0, 0.0, 0.0]
+    type: cf21
+
+robot_types:
+  cf21:
+    motion_capture:
+      tracking: "vendor"      # 위치는 드론이 직접 계산 (Lighthouse + Kalman)
+    big_quad: false
+    battery:
+      voltage_warning: 3.8
+      voltage_critical: 3.7
+
+all:
+  firmware_logging:
+    enabled: true
+    default_topics:
+      pose:
+        frequency: 10         # /cfXXX/pose 10 Hz
+      status:
+        frequency: 1          # /cfXXX/status (배터리 전압) 1 Hz
+
+  firmware_params:
+    commander:
+      enHighLevel: 1          # takeoff / goTo / land 사용
+    stabilizer:
+      estimator: 2            # 2 = Kalman
+      controller: 2           # 2 = Mellinger (1 = PID)
+
+  reference_frame: "world"
+
+  broadcasts:
+    num_repeats: 15
+    delay_between_repeats_ms: 1

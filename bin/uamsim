@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# 시뮬레이터 + RViz2 실행 (터미널 A에 켜 두기)
+#   uamsim        드론 1대
+#   uamsim 3      드론 3대
+#   uamsim 내설정.yaml
+REPO="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+arg="${1:-1}"
+if [[ "$arg" == *.yaml ]]; then cfg="$(readlink -f "$arg")"
+elif [ -f "$HOME/UAM_CPT/config/sim_$arg.yaml" ]; then cfg="$HOME/UAM_CPT/config/sim_$arg.yaml"
+else cfg="$REPO/config/sim_$arg.yaml"; fi
+[ -f "$cfg" ] || { echo "설정 파일 없음: $cfg   (사용법: uamsim [1|3|파일.yaml])"; exit 1; }
+if ros2 node list 2>/dev/null | grep -q '^/crazyflie_server$'; then
+  echo "이미 crazyflie_server 가 실행 중입니다. 그 터미널에서 Ctrl+C 로 끄거나  uamstop  을 입력하세요."; exit 1
+fi
+echo "▶ 시뮬레이션 시작: $cfg"
+echo "  RViz2 창이 뜨면 터미널 B 에서:  uam && python3 01_hover.py"
+echo "  끄기: 이 터미널에서 Ctrl+C"
+exec ros2 launch crazyflie launch.py backend:=sim mocap:=False rviz:=True teleop:=False \
+     crazyflies_yaml_file:="$cfg"

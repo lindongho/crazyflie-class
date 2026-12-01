@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# 실기체 서버 + RViz2 실행 (터미널 A에 켜 두기). 먼저 uamdrone 으로 내 드론 등록.
+#   uamreal                ~/UAM_CPT/config/my_drone.yaml
+#   uamreal 설정.yaml       여러 대 등 다른 설정
+cfg="${1:-$HOME/UAM_CPT/config/my_drone.yaml}"
+[ -f "$cfg" ] || { echo "설정 없음: $cfg"; echo "먼저 내 드론을 등록하세요:  uamdrone <번호>   예) uamdrone 707"; exit 1; }
+cfg="$(readlink -f "$cfg")"
+if ! lsusb 2>/dev/null | grep -qiE '1915:7777|35f0:bad2'; then
+  echo "✘ Crazyradio 가 보이지 않습니다. USB 에 꽂고 다시 실행하세요."; exit 1
+fi
+if pgrep -f cfclient >/dev/null; then
+  echo "✘ cfclient 가 켜져 있습니다. 같은 Crazyradio 를 쓰므로 cfclient 를 먼저 닫으세요."; exit 1
+fi
+if ros2 node list 2>/dev/null | grep -q '^/crazyflie_server$'; then
+  echo "이미 crazyflie_server 가 실행 중입니다 (uamsim?). Ctrl+C 로 끄거나  uamstop  을 입력하세요."; exit 1
+fi
+echo "▶ 실기체 서버 시작: $cfg"
+grep -E '^  cf[0-9]+:|uri:' "$cfg" | sed 's/^/   /'
+echo "  'All Crazyflies found' 류의 메시지 후 터미널 B 에서:  uam && python3 01_hover.py"
+echo "  끄기: 드론이 착륙한 뒤 이 터미널에서 Ctrl+C"
+exec ros2 launch crazyflie launch.py backend:=cflib mocap:=False rviz:=True teleop:=False \
+     crazyflies_yaml_file:="$cfg"
