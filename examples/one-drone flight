@@ -1,1 +1,51 @@
+import time
+import cflib.crtp
+from cflib.crazyflie import Crazyflie
+from cflib.crazyflie.syncCrazyflie import SyncCrazyflie
+from cflib.positioning.position_hl_commander import PositionHlCommander
+from cflib.utils import uri_helper
+
+# Crazyflie Client에서 확인한 드론의 URI로 수정
+URI = uri_helper.uri_from_env(default='radio://0/80/2M/E7E7E7E7E7')
+
+
+def simple_flight():
+    # 드라이버 초기화
+    cflib.crtp.init_drivers()
+
+    with SyncCrazyflie(URI, cf=Crazyflie(rw_cache='./cache')) as scf:
+        # PositionHlCommander 진입 시 자동으로 이륙(default_height=0.5m)
+        with PositionHlCommander(
+            scf,
+            x=0.0, y=0.0, z=0.0,
+            default_velocity=0.3,
+            default_height=0.5,
+            controller=PositionHlCommander.CONTROLLER_PID
+        ) as pc:
+            print("이륙 완료 및 호버링 중...")
+            time.sleep(2.0)
+
+            # 절대 좌표 (x, y, z) 이동 (단위: 미터)
+            print("지점 1로 이동: (0.5, 0.0, 0.5)")
+            pc.go_to(0.5, 0.0, 0.5)
+            time.sleep(1.0)
+
+            print("지점 2로 이동: (0.5, 0.5, 0.7)")
+            pc.go_to(0.5, 0.5, 0.7)
+            time.sleep(1.0)
+
+            print("지점 3으로 이동: (0.0, 0.5, 0.5)")
+            pc.go_to(0.0, 0.5, 0.5)
+            time.sleep(1.0)
+
+            print("원점 상공 복귀: (0.0, 0.0, 0.5)")
+            pc.go_to(0.0, 0.0, 0.5)
+            time.sleep(1.0)
+
+        # with 블록을 빠져나오면 자동으로 착륙
+        print("착륙 완료")
+
+
+if __name__ == '__main__':
+    simple_flight()
 
